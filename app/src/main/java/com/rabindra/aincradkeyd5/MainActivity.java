@@ -152,8 +152,13 @@ public class MainActivity extends AppCompatActivity {
                 if (url == null || "about:blank".equals(url) || mainFrameError) {
                     return;
                 }
-                setStatus("#00E676", extractHost(url));
-                runBookmarkScript(false);
+                String host = extractHost(url);
+                if (isScriptBlockedHost(url)) {
+                    setStatus("#B0BEC5", "Skip: " + host);
+                    return;
+                }
+                setStatus("#00E676", host);
+                runBookmarkScript(url, false);
             }
         });
 
@@ -178,7 +183,14 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnBookmark.setOnClickListener(v -> {
-            runBookmarkScript(true);
+            String currentUrl = webView != null ? webView.getUrl() : null;
+            if (isScriptBlockedHost(currentUrl)) {
+                String host = extractHost(currentUrl);
+                setStatus("#B0BEC5", "Skip: " + host);
+                Toast.makeText(this, "Script disabled on " + host, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            runBookmarkScript(currentUrl, true);
             Toast.makeText(this, "Bookmark executed", Toast.LENGTH_SHORT).show();
         });
 
@@ -202,8 +214,14 @@ public class MainActivity extends AppCompatActivity {
         return !(url.startsWith("http://") || url.startsWith("https://"));
     }
 
-    private void runBookmarkScript(boolean manual) {
-        if (webView == null || bookmarkScript.isEmpty()) {
+    private boolean isScriptBlockedHost(String url) {
+        String host = extractHost(url).toLowerCase(java.util.Locale.ROOT);
+        return host.equals("aincradmod.com") || host.endsWith(".aincradmod.com")
+                || host.equals("vplink.in") || host.endsWith(".vplink.in");
+    }
+
+    private void runBookmarkScript(String url, boolean manual) {
+        if (webView == null || bookmarkScript.isEmpty() || isScriptBlockedHost(url)) {
             return;
         }
         String payload = manual
