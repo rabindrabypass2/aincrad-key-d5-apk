@@ -208,7 +208,11 @@ public class MainActivity extends AppCompatActivity {
         }
         String payload = manual
                 ? bookmarkScript
-                : "(function(){if(window.__aincrad_bm_ran)return;window.__aincrad_bm_ran=true;" + bookmarkScript + "})();";
+                : "(function(){try{var t=(document.title||'').toLowerCase();" +
+                  "var b=document.body?(document.body.innerText||''):'';" +
+                  "if(t.indexOf('just a moment')!==-1||b.indexOf('Performing security verification')!==-1||document.querySelector('#challenge-form'))return;" +
+                  "}catch(e){}" +
+                  bookmarkScript + "})();";
         webView.evaluateJavascript(payload, value -> {
             if (manual) {
                 String host = extractHost(webView.getUrl());
