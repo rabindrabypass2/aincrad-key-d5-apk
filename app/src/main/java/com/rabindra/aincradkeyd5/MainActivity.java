@@ -34,7 +34,7 @@ import java.util.Collections;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String TARGET_URL = "https://aincradmods.com/getkey";
+    private static final String TARGET_URL = "https://aincradmod.com/getkey";
     private static final String CHROME_MOBILE_UA =
             "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/130.0.6723.102 Mobile Safari/537.36";
@@ -45,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvStatus;
     private ProgressBar progressBar;
     private String bookmarkScript = "";
+    private boolean mainFrameError = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -130,7 +131,17 @@ public class MainActivity extends AppCompatActivity {
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
                 if (url != null && !"about:blank".equals(url)) {
+                    mainFrameError = false;
                     setStatus("#FFA500", "Loading " + extractHost(url));
+                }
+            }
+
+            @Override
+            public void onReceivedError(WebView view, android.webkit.WebResourceRequest request, android.webkit.WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request != null && request.isForMainFrame()) {
+                    mainFrameError = true;
+                    setStatus("#FF5252", "Error: " + extractHost(request.getUrl().toString()));
                 }
             }
 
@@ -138,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 progressBar.setVisibility(View.GONE);
-                if (url == null || "about:blank".equals(url)) {
+                if (url == null || "about:blank".equals(url) || mainFrameError) {
                     return;
                 }
                 setStatus("#00E676", extractHost(url));
