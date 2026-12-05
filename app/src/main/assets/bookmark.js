@@ -13,14 +13,15 @@
         i = 0;
 
     function g() {
-        if (i >= s.length) return;
+        var parent = document.head || document.documentElement;
+        if (!parent || i >= s.length) return;
         var e = document.createElement('script');
         e.src = s[i++];
         e.onerror = function () {
             e.remove();
             g();
         };
-        (document.head || document.documentElement).appendChild(e);
+        parent.appendChild(e);
     }
 
     g();
